@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auditor Fiscal — Análise de NF-e</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root{
+  --ink:#14134a;
+  --ink-2:#1c1b62;
+  --paper:#f4f1e4;
+  --paper-2:#f5f1e8;
+  --line: rgba(244,241,228,0.16);
+  --line-strong: rgba(244,241,228,0.30);
+  --muted:#a19fd1;
+  --stamp-red:#e0574a;
+  --stamp-red-soft: rgba(224,87,74,0.16);
+  --selo-green:#3fd18f;
+  --selo-green-soft: rgba(63,209,143,0.15);
+  --gold:#f6c400;
+  --brand-blue:#2b2a86;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(900px 600px at 92% -6%, rgba(246,196,0,0.10) 0%, transparent 60%),
+    radial-gradient(1200px 800px at 10% -10%, #232180 0%, var(--ink) 55%);
+  color: var(--paper);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap{
+  display:grid; grid-template-columns: 300px 1fr; gap:22px;
+  max-width:1400px; margin:0 auto; padding:24px;
+  min-height: calc(100vh - 48px);
+}
+@media (max-width: 860px){ .wrap{grid-template-columns: 1fr;} }
+
+/* ---- Sidebar ---- */
+.sidebar{
+  background: linear-gradient(180deg, rgba(28,27,98,0.85), rgba(20,19,74,0.75));
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border:1px solid rgba(244,241,228,0.10);
+  border-radius: 30px;
+  padding: 28px 22px 32px;
+  box-shadow: 0 30px 60px -30px rgba(0,0,15,0.7), inset 0 1px 0 rgba(255,255,255,0.04);
+  height: fit-content;
+  position: sticky; top:24px;
+}
+.brand{ margin-bottom:6px; }
+.brand svg{ display:block; width:100%; height:auto; }
+.brand-tag{
+  font-family:'Outfit',sans-serif; font-weight:700; font-size:15px; color:var(--paper); margin:14px 0 2px;
+  letter-spacing:-.1px;
+}
+.brand-sub{
+  font-size:11px; color:var(--muted); letter-spacing:.14em; text-transform:uppercase; margin:0 0 26px;
+}
+.field-group{
+  margin-bottom:16px; background: rgba(255,255,255,0.035); border:1px solid var(--line);
+  border-radius:22px; padding:18px 18px 16px;
+}
+.field-group h2{
+  font-size:10.5px; text-transform:uppercase; letter-spacing:.12em; color:var(--gold);
+  margin:0 0 14px; font-weight:700;
+}
+.field{ margin-bottom:12px; }
+.field:last-child{ margin-bottom:0; }
+.field label{ display:block; font-size:11px; color:var(--muted); margin-bottom:5px; }
+.field input, .field select{
+  width:100%; background: rgba(0,0,0,0.22); border:1px solid var(--line-strong); color:var(--paper);
+  padding:10px 14px; border-radius:14px; font-family:'Inter',sans-serif; font-size:12.5px;
+  appearance:none; transition: border-color .15s;
+}
+.field select{
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 16px) center, calc(100% - 11px) center;
+  background-size: 5px 5px, 5px 5px; background-repeat:no-repeat;
+}
+.field input:focus, .field select:focus{ outline:none; border-color: var(--gold); }
+.field-value{ font-size:12.5px; color:var(--paper); padding:2px 0; font-family:'JetBrains Mono',monospace; }
+
+.upload-box{
+  display:block; border:1.5px dashed var(--line-strong); border-radius:20px; padding:26px 14px; text-align:center; cursor:pointer;
+  transition: border-color .2s, background .2s, transform .12s;
+}
+.upload-box:hover{ border-color: var(--gold); background: rgba(246,196,0,0.07); transform: translateY(-1px); }
+.upload-box:active{ transform: scale(0.99); }
+.upload-box input{ display:none; }
+.upload-box .icn{
+  width:42px; height:42px; border-radius:50%; background: rgba(246,196,0,0.14); color:var(--gold);
+  display:flex; align-items:center; justify-content:center; margin:0 auto 12px;
+}
+.upload-box .icn svg{ width:18px; height:18px; }
+.upload-box .t1{ font-size:12.5px; color:var(--paper); font-weight:500; }
+.upload-box .t2{ font-size:11px; color:var(--muted); margin-top:3px; }
+.file-name{
+  margin-top:12px; font-size:11px; font-family:'JetBrains Mono',monospace; color:var(--selo-green);
+  word-break:break-all; background: var(--selo-green-soft); border-radius:12px; padding:9px 12px;
+}
+
+/* ---- Main ---- */
+.main{
+  background: rgba(255,255,255,0.025);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border:1px solid rgba(244,241,228,0.08); border-radius:30px;
+  padding: 32px 36px 48px; box-shadow: 0 30px 60px -30px rgba(0,0,15,0.65), inset 0 1px 0 rgba(255,255,255,0.03);
+}
+.topbar{ display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-bottom: 26px; flex-wrap:wrap;}
+.topbar h2{ font-family:'Outfit',sans-serif; font-size:25px; margin:0; font-weight:700; letter-spacing:-.2px;}
+.topbar .eyebrow{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 6px; }
+
+.tabs{
+  display:flex; gap:4px; margin-bottom:28px; flex-wrap:wrap;
+  background: rgba(0,0,0,0.2); border:1px solid var(--line); border-radius:999px; padding:5px;
+}
+.tab{
+  background:none; border:none; color:var(--muted); font-family:'Inter',sans-serif; font-size:12.5px;
+  padding:9px 18px; cursor:pointer; border-radius:999px; letter-spacing:.02em; transition: background .18s, color .18s;
+}
+.tab.active{ color: var(--ink); background: var(--gold); font-weight:600; box-shadow: 0 6px 16px -6px rgba(246,196,0,0.5); }
+.tab:hover:not(.active){ color:var(--paper); background: rgba(255,255,255,0.07); }
+.tab .count{ font-family:'JetBrains Mono',monospace; font-size:10.5px; opacity:.75; margin-left:5px; }
+
+.panel{ display:none; }
+.panel.active{ display:block; animation: fadeIn .3s ease; }
+@keyframes fadeIn{ from{ opacity:0; transform: translateY(4px);} to{ opacity:1; transform:none; } }
+
+.empty{
+  border:1.5px dashed var(--line-strong); border-radius:24px; padding:64px 30px; text-align:center; color:var(--muted);
+  font-size:13px; background: rgba(255,255,255,0.015);
+}
+.empty .num{ font-family:'Outfit',sans-serif; font-size:34px; font-weight:700; color:var(--line-strong); margin-bottom:10px; }
+
+/* summary cards */
+.grid-cards{ display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap:14px; margin-bottom:28px;}
+.card{
+  background: linear-gradient(155deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+  border:1px solid var(--line); border-radius:20px; padding:19px 21px;
+  box-shadow: 0 14px 28px -20px rgba(0,0,10,0.6); transition: transform .18s, border-color .18s;
+}
+.card:hover{ transform: translateY(-3px); border-color: var(--line-strong); }
+.card .lbl{ font-size:10.5px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin-bottom:9px;}
+.card .val{ font-family:'JetBrains Mono',monospace; font-size:22px; color:var(--paper); }
+.card .val.alert{ color: var(--stamp-red); }
+.card .val.ok{ color: var(--selo-green); }
+
+.doc-meta{ display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:28px; }
+.doc-block{ border:1px solid var(--line); border-radius:20px; padding:19px 21px; background: rgba(255,255,255,0.02); }
+.doc-block h3{ font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--gold); margin:0 0 12px;}
+.doc-block .row{ display:flex; justify-content:space-between; font-size:12.5px; padding:6px 0; border-bottom:1px solid rgba(244,241,228,0.06); }
+.doc-block .row:last-child{ border-bottom:none; padding-bottom:0; }
+.doc-block .row span:first-child{ color:var(--muted); }
+.doc-block .row span:last-child{ font-family:'JetBrains Mono',monospace; text-align:right; }
+
+.warn-banner{
+  border:1px solid rgba(224,87,74,0.4); background:var(--stamp-red-soft); border-radius:18px;
+  padding:15px 19px; font-size:12.5px; margin-bottom:22px; display:flex; gap:12px; align-items:flex-start;
+  line-height:1.5;
+}
+.warn-banner b{ color:#ffb3a8; }
+.info-banner{
+  border:1px solid var(--line-strong); background: rgba(255,255,255,0.03); border-radius:18px;
+  padding:15px 19px; font-size:12px; color:var(--muted); margin-bottom:22px; line-height:1.6;
+}
+
+.table-wrap{
+  border:1px solid var(--line); border-radius:20px; overflow:hidden;
+  box-shadow: 0 14px 28px -20px rgba(0,0,10,0.6);
+}
+table{ width:100%; border-collapse:separate; border-spacing:0; font-size:12px; }
+thead th{
+  text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted);
+  background: rgba(255,255,255,0.035); padding:13px 15px; font-weight:600; white-space:nowrap;
+}
+tbody td{ padding:12px 15px; border-top:1px solid var(--line); vertical-align:top; }
+tbody td.mono{ font-family:'JetBrains Mono',monospace; }
+tbody tr{ transition: background .12s; }
+tbody tr:hover{ background: rgba(255,255,255,0.03); }
+.item-num{ font-family:'Outfit',sans-serif; font-weight:600; color:var(--gold); font-size:13px; }
+
+.stamp{
+  display:inline-flex; align-items:center; gap:5px; font-family:'Inter',sans-serif; font-size:10.5px; font-weight:600;
+  letter-spacing:.02em; padding:5px 12px; border-radius:999px;
+}
+.stamp::before{ content:''; width:6px; height:6px; border-radius:50%; background:currentColor; }
+.stamp.ok{ color: var(--selo-green); background: var(--selo-green-soft); }
+.stamp.alert{ color: var(--stamp-red); background: var(--stamp-red-soft); }
+.stamp.review{ color: var(--gold); background: rgba(246,196,0,0.14); }
+
+.section-title{ font-family:'Outfit',sans-serif; font-size:15px; margin: 30px 0 12px; color:var(--paper); font-weight:600;}
+.cfop-legend{
+  font-size:11.5px; color:var(--muted); margin-top:16px; line-height:1.8; background: rgba(255,255,255,0.02);
+  border:1px solid var(--line); border-radius:18px; padding:17px 19px;
+}
+.cfop-legend b{ color:var(--paper); font-family:'JetBrains Mono',monospace; font-weight:500; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 400 90" xmlns="http://www.w3.org/2000/svg">
+        <text x="0" y="42" font-family="Inter, sans-serif" font-weight="700" font-size="46" letter-spacing="-1" fill="#f6c400">EIXO</text>
+        <text x="150" y="42" font-family="Inter, sans-serif" font-weight="700" font-size="46" letter-spacing="-1" fill="#f4f1e4">LASER</text>
+        <rect x="0" y="52" width="118" height="7" fill="#f6c400"/>
+        <circle cx="24" cy="72" r="12" fill="#f6c400"/>
+        <circle cx="82" cy="72" r="12" fill="#f6c400"/>
+        <rect x="150" y="52" width="248" height="7" fill="#f4f1e4"/>
+        <circle cx="176" cy="72" r="12" fill="#f4f1e4"/>
+        <circle cx="222" cy="72" r="12" fill="#f4f1e4"/>
+        <circle cx="268" cy="72" r="12" fill="#f4f1e4"/>
+      </svg>
+      <div class="brand-tag">Auditor Fiscal</div>
+    </div>
+    <p class="brand-sub">Análise de entrada · NF-e</p>
+
+    <div class="field-group">
+      <h2>Nota fiscal</h2>
+      <label class="upload-box" id="uploadBox">
+        <input type="file" id="xmlInput" accept=".xml">
+        <span class="icn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M12 3l-4 4M12 3l4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+        <span class="t1">Carregar XML da NF-e</span>
+        <span class="t2">Clique ou arraste o arquivo</span>
+      </label>
+      <div class="file-name" id="fileName"></div>
+    </div>
+
+    <div class="field-group">
+      <h2>Empresa compradora</h2>
+      <div class="field">
+        <label>Razão social</label>
+        <div class="field-value" id="pRazao">MARIA CLARA MANDARINI MARIOTTI &amp; CIA LTDA</div>
+      </div>
+      <div class="field">
+        <label>Nome fantasia</label>
+        <div class="field-value" id="pFantasia">EIXO LASER POSTO DE MOLAS</div>
+      </div>
+      <div class="field">
+        <label>CNPJ</label>
+        <div class="field-value" id="pCnpj">04.874.408/0001-43</div>
+      </div>
+      <div class="field">
+        <label>UF</label>
+        <div class="field-value" id="pUf">GO — Rio Verde</div>
+      </div>
+      <div class="field">
+        <label>Regime tributário</label>
+        <select id="pRegime">
+          <option value="simples">Simples Nacional</option>
+          <option value="presumido">Lucro Presumido</option>
+          <option value="real">Lucro Real</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Ramo de atuação</label>
+        <div class="field-value" style="font-family:'Inter',sans-serif; font-size:11.5px; line-height:1.5;">Manutenção e reparação mecânica de veículos automotores; comércio e fabricação de peças e acessórios automotivos</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <p class="eyebrow">Dossiê da nota</p>
+        <h2 id="mainTitle">Nenhuma nota carregada</h2>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="resumo">Resumo</button>
+      <button class="tab" data-tab="ncm">NCM<span class="count" id="cntNcm"></span></button>
+      <button class="tab" data-tab="icms">ICMS / ICMS-ST<span class="count" id="cntIcms"></span></button>
+      <button class="tab" data-tab="cfop">CFOP<span class="count" id="cntCfop"></span></button>
+      <button class="tab" data-tab="itens">Itens<span class="count" id="cntItens"></span></button>
+    </nav>
+
+    <section class="panel active" id="panel-resumo">
+      <div class="empty" id="emptyResumo">
+        <div class="num">00</div>
+        Carregue o XML de uma NF-e de entrada na barra lateral para começar a análise.
+      </div>
+      <div id="resumoContent" style="display:none;"></div>
+    </section>
+
+    <section class="panel" id="panel-ncm">
+      <div class="empty"><div class="num">01</div>Sem dados — carregue uma nota.</div>
+    </section>
+
+    <section class="panel" id="panel-icms">
+      <div class="empty"><div class="num">02</div>Sem dados — carregue uma nota.</div>
+    </section>
+
+    <section class="panel" id="panel-cfop">
+      <div class="empty"><div class="num">03</div>Sem dados — carregue uma nota.</div>
+    </section>
+
+    <section class="panel" id="panel-itens">
+      <div class="empty"><div class="num">04</div>Sem dados — carregue uma nota.</div>
+    </section>
+  </main>
+</div>
+
+<script>
+// ---------- Tabs ----------
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---------- Helpers ----------
+function txt(node, tag){
+  if(!node) return '';
+  const el = node.getElementsByTagName(tag)[0];
+  return el ? el.textContent.trim() : '';
+}
+function fmtMoney(v){
+  const n = parseFloat(v);
+  if(isNaN(n)) return '—';
+  return n.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function fmtCnpj(v){
+  if(!v || v.length!==14) return v || '—';
+  return v.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
+}
+function findIcmsGroup(detNode){
+  const impostoEls = detNode.getElementsByTagName('imposto');
+  if(!impostoEls.length) return null;
+  const icmsEl = impostoEls[0].getElementsByTagName('ICMS')[0];
+  if(!icmsEl) return null;
+  // the actual group (ICMS00, ICMS10, ICMSSN102 etc.) is the first child element
+  for(const child of icmsEl.children){ return child; }
+  return null;
+}
+
+// ---------- File handling ----------
+const uploadBox = document.getElementById('uploadBox');
+const xmlInput = document.getElementById('xmlInput');
+xmlInput.addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  document.getElementById('fileName').textContent = file.name;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    try{
+      parseNFe(ev.target.result);
+    }catch(err){
+      alert('Não consegui ler este XML como NF-e. Verifique se o arquivo é o XML original da nota (modelo 55). Erro: ' + err.message);
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+});
+['dragover'].forEach(evt=>{
+  uploadBox.addEventListener(evt, e=>{ e.preventDefault(); });
+});
+uploadBox.addEventListener('drop', e=>{
+  e.preventDefault();
+  const file = e.dataTransfer.files[0];
+  if(file){ xmlInput.files = e.dataTransfer.files; xmlInput.dispatchEvent(new Event('change')); }
+});
+
+// ---------- Core parse ----------
+function parseNFe(xmlString){
+  const parser = new DOMParser();
+  const xml = parser.parseFromString(xmlString, 'text/xml');
+  if(xml.getElementsByTagName('parsererror').length){
+    throw new Error('XML mal formado');
+  }
+  const infNFe = xml.getElementsByTagName('infNFe')[0];
+  if(!infNFe) throw new Error('Nó infNFe não encontrado — não parece ser um XML de NF-e');
+
+  const ide = infNFe.getElementsByTagName('ide')[0];
+  const emit = infNFe.getElementsByTagName('emit')[0];
+  const dest = infNFe.getElementsByTagName('dest')[0];
+  const total = infNFe.getElementsByTagName('ICMSTot')[0];
+  const detList = Array.from(infNFe.getElementsByTagName('det'));
+
+  const nota = {
+    nNF: txt(ide,'nNF'),
+    natOp: txt(ide,'natOp'),
+    dhEmi: txt(ide,'dhEmi') || txt(ide,'dEmi'),
+    emit: {
+      nome: txt(emit,'xNome'), cnpj: txt(emit,'CNPJ'), uf: txt(emit.getElementsByTagName('enderEmit')[0],'UF')
+    },
+    dest: {
+      nome: txt(dest,'xNome'), cnpj: txt(dest,'CNPJ'), uf: txt(dest.getElementsByTagName('enderDest')[0],'UF')
+    },
+    totais: {
+      vProd: txt(total,'vProd'), vNF: txt(total,'vNF'), vICMS: txt(total,'vICMS'),
+      vBCST: txt(total,'vBCST'), vICMSST: txt(total,'vST') || txt(total,'vICMSST'), vIPI: txt(total,'vIPI')
+    },
+    itens: []
+  };
+
+  detList.forEach(det=>{
+    const prod = det.getElementsByTagName('prod')[0];
+    const icmsGroup = findIcmsGroup(det);
+    const item = {
+      nItem: det.getAttribute('nItem'),
+      cProd: txt(prod,'cProd'),
+      xProd: txt(prod,'xProd'),
+      ncm: txt(prod,'NCM'),
+      cfop: txt(prod,'CFOP'),
+      vProd: txt(prod,'vProd'),
+      icmsTag: icmsGroup ? icmsGroup.tagName : '',
+      cst: icmsGroup ? (txt(icmsGroup,'CST') || txt(icmsGroup,'CSOSN')) : '',
+      vBC: icmsGroup ? txt(icmsGroup,'vBC') : '',
+      pICMS: icmsGroup ? txt(icmsGroup,'pICMS') : '',
+      vICMS: icmsGroup ? txt(icmsGroup,'vICMS') : '',
+      vBCST: icmsGroup ? txt(icmsGroup,'vBCST') : '',
+      pMVAST: icmsGroup ? txt(icmsGroup,'pMVAST') : '',
+      pICMSST: icmsGroup ? txt(icmsGroup,'pICMSST') : '',
+      vICMSST: icmsGroup ? txt(icmsGroup,'vICMSST') : ''
+    };
+    nota.itens.push(item);
+  });
+
+  render(nota);
+}
+
+// ---------- Render ----------
+function render(nota){
+  document.getElementById('mainTitle').textContent = 'NF-e nº ' + (nota.nNF || '—') + ' · ' + (nota.emit.nome || 'Emitente não identificado');
+
+  const destMatchesProfile = (nota.dest.cnpj === '04874408000143');
+
+  // counts
+  document.getElementById('cntNcm').textContent = nota.itens.length;
+  document.getElementById('cntIcms').textContent = nota.itens.length;
+  document.getElementById('cntCfop').textContent = new Set(nota.itens.map(i=>i.cfop)).size;
+  document.getElementById('cntItens').textContent = nota.itens.length;
+
+  renderResumo(nota, destMatchesProfile);
+  renderNcm(nota);
+  renderIcms(nota);
+  renderCfop(nota);
+  renderItens(nota);
+}
+
+function renderResumo(nota, destMatches){
+  document.getElementById('emptyResumo').style.display = 'none';
+  const el = document.getElementById('resumoContent');
+  el.style.display = 'block';
+
+  const itensComST = nota.itens.filter(i=> parseFloat(i.vICMSST) > 0).length;
+
+  let warn = '';
+  if(!destMatches){
+    warn = `<div class="warn-banner"><span>⚠</span><div><b>CNPJ do destinatário não confere.</b> O CNPJ desta nota (${fmtCnpj(nota.dest.cnpj)}) é diferente do cadastrado como empresa compradora (04.874.408/0001-43). Confira se esta é mesmo uma nota de entrada para a Eixo Laser antes de seguir com a análise.</div></div>`;
+  }
+
+  el.innerHTML = warn + `
+    <div class="grid-cards">
+      <div class="card"><div class="lbl">Valor total da nota</div><div class="val">R$ ${fmtMoney(nota.totais.vNF)}</div></div>
+      <div class="card"><div class="lbl">Total de itens</div><div class="val">${nota.itens.length}</div></div>
+      <div class="card"><div class="lbl">ICMS destacado</div><div class="val">R$ ${fmtMoney(nota.totais.vICMS)}</div></div>
+      <div class="card"><div class="lbl">Itens com ICMS-ST</div><div class="val ${itensComST>0 ? 'alert':'ok'}">${itensComST}</div></div>
+    </div>
+
+    <div class="doc-meta">
+      <div class="doc-block">
+        <h3>Emitente (fornecedor)</h3>
+        <div class="row"><span>Nome</span><span>${nota.emit.nome || '—'}</span></div>
+        <div class="row"><span>CNPJ</span><span>${fmtCnpj(nota.emit.cnpj)}</span></div>
+        <div class="row"><span>UF</span><span>${nota.emit.uf || '—'}</span></div>
+      </div>
+      <div class="doc-block">
+        <h3>Destinatário (comprador)</h3>
+        <div class="row"><span>Nome</span><span>${nota.dest.nome || '—'}</span></div>
+        <div class="row"><span>CNPJ</span><span>${fmtCnpj(nota.dest.cnpj)}</span></div>
+        <div class="row"><span>UF</span><span>${nota.dest.uf || '—'}</span></div>
+      </div>
+    </div>
+
+    <div class="info-banner">
+      Esta leitura organiza e sinaliza o que está declarado no XML. A confirmação de que a alíquota, o MVA e o próprio enquadramento em ICMS-ST estão corretos para este NCM na operação ${nota.emit.uf||'?'} → ${nota.dest.uf||'?'} depende de cruzar com a tabela de protocolos/convênios de ICMS-ST — isso ainda não está plugado neste MVP. Use as abas NCM e ICMS/ICMS-ST para ver onde focar a conferência manual.
+    </div>
+  `;
+}
+
+function renderNcm(nota){
+  const panel = document.getElementById('panel-ncm');
+  const rows = nota.itens.map(i=>{
+    const ncmValido = /^\d{8}$/.test(i.ncm);
+    const stamp = ncmValido
+      ? `<span class="stamp review">a revisar</span>`
+      : `<span class="stamp alert">ncm inválido</span>`;
+    return `<tr>
+      <td class="item-num">${i.nItem}</td>
+      <td class="mono">${i.cProd}</td>
+      <td>${i.xProd}</td>
+      <td class="mono">${i.ncm || '—'}</td>
+      <td class="mono">${i.cfop}</td>
+      <td class="mono">R$ ${fmtMoney(i.vProd)}</td>
+      <td>${stamp}</td>
+    </tr>`;
+  }).join('');
+
+  panel.innerHTML = `
+    <div class="info-banner">A IA ainda não valida se o NCM declarado é o correto para o produto descrito (isso entra na próxima etapa, cruzando com a tabela NCM/TIPI). Por enquanto, este quadro confirma a estrutura do código (8 dígitos) e organiza tudo para sua conferência.</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Cód. produto</th><th>Descrição</th><th>NCM</th><th>CFOP</th><th>Valor</th><th>Status</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+  `;
+}
+
+function renderIcms(nota){
+  const panel = document.getElementById('panel-icms');
+  const rows = nota.itens.map(i=>{
+    const temST = parseFloat(i.vICMSST) > 0;
+    const stamp = temST ? `<span class="stamp alert">icms-st cobrado</span>` : `<span class="stamp ok">sem st</span>`;
+    return `<tr>
+      <td class="item-num">${i.nItem}</td>
+      <td class="mono">${i.ncm || '—'}</td>
+      <td class="mono">${i.cst || '—'}</td>
+      <td class="mono">${i.pICMS ? i.pICMS+'%' : '—'}</td>
+      <td class="mono">R$ ${fmtMoney(i.vICMS)}</td>
+      <td class="mono">${i.pMVAST ? i.pMVAST+'%' : '—'}</td>
+      <td class="mono">${i.pICMSST ? i.pICMSST+'%' : '—'}</td>
+      <td class="mono">R$ ${fmtMoney(i.vICMSST)}</td>
+      <td>${stamp}</td>
+    </tr>`;
+  }).join('');
+
+  panel.innerHTML = `
+    <div class="warn-banner"><span>⚠</span><div>Todo item marcado <b>"ICMS-ST cobrado"</b> é onde o risco de imposto pago a maior mora: confira se esse NCM realmente está sujeito a substituição tributária no protocolo/convênio entre ${nota.emit.uf||'a UF de origem'} e ${nota.dest.uf||'a UF de destino'}, e se o MVA aplicado bate com o vigente para o seu regime (${document.getElementById('pRegime').selectedOptions[0].text}).</div></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>NCM</th><th>CST/CSOSN</th><th>%ICMS</th><th>vICMS</th><th>%MVA-ST</th><th>%ICMS-ST</th><th>vICMS-ST</th><th>Status</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+  `;
+}
+
+function renderCfop(nota){
+  const panel = document.getElementById('panel-cfop');
+  const groups = {};
+  nota.itens.forEach(i=>{
+    if(!groups[i.cfop]) groups[i.cfop] = {count:0, total:0};
+    groups[i.cfop].count++;
+    groups[i.cfop].total += parseFloat(i.vProd)||0;
+  });
+  const rows = Object.entries(groups).map(([cfop,g])=>`
+    <tr>
+      <td class="mono">${cfop}</td>
+      <td>${g.count} ${g.count===1?'item':'itens'}</td>
+      <td class="mono">R$ ${fmtMoney(g.total)}</td>
+    </tr>`).join('');
+
+  panel.innerHTML = `
+    <div class="table-wrap"><table>
+      <thead><tr><th>CFOP</th><th>Itens</th><th>Valor total</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    <div class="cfop-legend">
+      <div><b>1.xxx / 2.xxx / 3.xxx</b> — entrada: dentro do estado, de outro estado, ou do exterior.</div>
+      <div><b>5.xxx / 6.xxx / 7.xxx</b> — saída: dentro do estado, de outro estado, ou para o exterior (não deveriam aparecer numa nota de entrada de compra).</div>
+      <div>Confira se todos os CFOPs desta nota são de entrada (1.xxx/2.xxx) — CFOP de saída em nota de compra é sinal de inconsistência.</div>
+    </div>
+  `;
+}
+
+function renderItens(nota){
+  const panel = document.getElementById('panel-itens');
+  const rows = nota.itens.map(i=>`
+    <tr>
+      <td class="item-num">${i.nItem}</td>
+      <td class="mono">${i.cProd}</td>
+      <td>${i.xProd}</td>
+      <td class="mono">${i.ncm}</td>
+      <td class="mono">${i.cfop}</td>
+      <td class="mono">R$ ${fmtMoney(i.vProd)}</td>
+      <td class="mono">${i.cst}</td>
+      <td class="mono">R$ ${fmtMoney(i.vICMS)}</td>
+      <td class="mono">R$ ${fmtMoney(i.vICMSST)}</td>
+    </tr>`).join('');
+  panel.innerHTML = `
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Cód.</th><th>Descrição</th><th>NCM</th><th>CFOP</th><th>vProd</th><th>CST</th><th>vICMS</th><th>vICMS-ST</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+  `;
+}
+</script>
+</body>
+</html>
